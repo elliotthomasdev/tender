@@ -12,6 +12,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -83,5 +85,25 @@ class CardControllerTest {
                 .andExpect(jsonPath("$.errors").doesNotExist());
 
         verify(cardService, never()).issue(any());
+    }
+
+    @Test
+    void postCards_UnexpectedError_Returns500WithoutLeakingDetails() throws Exception {
+
+        when(cardService.issue(any())).thenThrow(new RuntimeException("db password=hunter2"));
+
+        mockMvc.perform(post("/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"initialBalance": 25.00, "currency": "EUR"}
+                                """))
+                .andExpect(status().is5xxServerError())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("An error has occurred"))
+                .andExpect(jsonPath("$.instance").value("/cards"))
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.title").value("Internal Server Error"))
+                .andExpect(jsonPath("$.errors").doesNotExist())
+                .andExpect(content().string(not(containsString("hunter2"))));
     }
 }
