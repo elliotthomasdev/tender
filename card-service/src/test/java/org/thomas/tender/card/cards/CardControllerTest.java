@@ -89,7 +89,6 @@ class CardControllerTest {
 
     @Test
     void postCards_UnexpectedError_Returns500WithoutLeakingDetails() throws Exception {
-
         when(cardService.issue(any())).thenThrow(new RuntimeException("db password=hunter2"));
 
         mockMvc.perform(post("/cards")
@@ -97,7 +96,7 @@ class CardControllerTest {
                         .content("""
                                 {"initialBalance": 25.00, "currency": "EUR"}
                                 """))
-                .andExpect(status().is5xxServerError())
+                .andExpect(status().isInternalServerError())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value("An error has occurred"))
                 .andExpect(jsonPath("$.instance").value("/cards"))
