@@ -8,11 +8,10 @@ http:
   url: "{{baseUrl}}/cards"
   body:
     type: json
-    data: |-
+    data: |
       {
-        "initialBalance": "avb",
+        "initialBalance": 25.00,
         "currency": "EUR"
-      }
   auth: inherit
 
 runtime:
@@ -20,6 +19,17 @@ runtime:
     - expression: res.status
       operator: eq
       value: "400"
+    - expression: res.headers['content-type']
+      operator: contains
+      value: application/problem+json
+    - expression: res.body.status
+      operator: eq
+      value: "400"
+    - expression: res.body.title
+      operator: eq
+      value: Bad Request
+    - expression: res.body.errors
+      operator: isUndefined
 
 settings:
   encodeUrl: true
