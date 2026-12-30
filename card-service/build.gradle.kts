@@ -22,6 +22,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.spring.boot.starter.data.jpa.test)
+    implementation(libs.springdoc.openapi.starter.webmvc.ui)
 }
 
 tasks.test { useJUnitPlatform() }
